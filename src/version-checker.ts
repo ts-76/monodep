@@ -24,7 +24,7 @@ const versionCache = new Map<string, string>();
 async function limitConcurrency<T>(
     items: T[],
     concurrency: number,
-    fn: (item: T) => Promise<void>
+    fn: (item: T) => Promise<void>,
 ): Promise<void> {
     const queue = [...items];
     const running: Promise<void>[] = [];
@@ -77,7 +77,7 @@ export class VersionChecker {
             // Use abbreviated metadata for faster response
             const response = await fetch(`${registryBaseUrl()}/${encodeURIComponent(pkg)}/latest`, {
                 headers: {
-                    'Accept': 'application/json',
+                    Accept: 'application/json',
                 },
                 signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
             });
@@ -86,7 +86,7 @@ export class VersionChecker {
                 return null;
             }
 
-            const data = await response.json() as { version?: string };
+            const data = (await response.json()) as { version?: string };
             return data.version || null;
         } catch {
             return null;
@@ -109,7 +109,7 @@ export class VersionChecker {
 
             // If not in cache, fetch it (fallback for single package check)
             if (!latest) {
-                latest = await this.fetchLatestVersion(target.name) || undefined;
+                latest = (await this.fetchLatestVersion(target.name)) || undefined;
                 if (latest) {
                     this.cache.set(target.name, latest);
                 }

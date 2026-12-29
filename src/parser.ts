@@ -29,7 +29,9 @@ export class Parser {
                 }
             };
 
-            const isStringLiteral = (node: ts.Node): node is ts.StringLiteral | ts.NoSubstitutionTemplateLiteral =>
+            const isStringLiteral = (
+                node: ts.Node,
+            ): node is ts.StringLiteral | ts.NoSubstitutionTemplateLiteral =>
                 ts.isStringLiteral(node) || ts.isNoSubstitutionTemplateLiteral(node);
 
             const visit = (node: ts.Node) => {
@@ -48,7 +50,8 @@ export class Parser {
                     // Mixed named imports can mark specific specifiers as type-only
                     if (clause?.namedBindings && ts.isNamedImports(clause.namedBindings)) {
                         const elements = clause.namedBindings.elements;
-                        const allTypeOnly = elements.length > 0 && elements.every((el) => el.isTypeOnly);
+                        const allTypeOnly =
+                            elements.length > 0 && elements.every((el) => el.isTypeOnly);
 
                         // Default import or any value import makes the whole import runtime-relevant
                         if (clause.name || !allTypeOnly) {
@@ -65,7 +68,11 @@ export class Parser {
                 }
 
                 // export * from 'foo' / export { x } from 'foo' / export type { X } from 'foo'
-                if (ts.isExportDeclaration(node) && node.moduleSpecifier && isStringLiteral(node.moduleSpecifier)) {
+                if (
+                    ts.isExportDeclaration(node) &&
+                    node.moduleSpecifier &&
+                    isStringLiteral(node.moduleSpecifier)
+                ) {
                     let typeOnly = node.isTypeOnly;
                     if (!typeOnly && node.exportClause && ts.isNamedExports(node.exportClause)) {
                         const elements = node.exportClause.elements;
@@ -87,7 +94,10 @@ export class Parser {
 
                 // Type position: import('foo').Bar
                 if (ts.isImportTypeNode(node)) {
-                    if (ts.isLiteralTypeNode(node.argument) && isStringLiteral(node.argument.literal)) {
+                    if (
+                        ts.isLiteralTypeNode(node.argument) &&
+                        isStringLiteral(node.argument.literal)
+                    ) {
                         recordImport(node.argument.literal.text, true);
                     }
                     ts.forEachChild(node, visit);
@@ -95,12 +105,16 @@ export class Parser {
                 }
 
                 // Dynamic import('foo')
-                if (ts.isCallExpression(node) && node.expression.kind === ts.SyntaxKind.ImportKeyword) {
+                if (
+                    ts.isCallExpression(node) &&
+                    node.expression.kind === ts.SyntaxKind.ImportKeyword
+                ) {
                     const arg = node.arguments[0];
                     if (arg && isStringLiteral(arg)) {
                         recordImport(arg.text, false);
                     } else if (arg) {
-                        const line = source.getLineAndCharacterOfPosition(arg.getStart(source)).line + 1;
+                        const line =
+                            source.getLineAndCharacterOfPosition(arg.getStart(source)).line + 1;
                         dynamicCandidates.push({
                             expression: arg.getText(source),
                             line,
@@ -120,7 +134,8 @@ export class Parser {
                         if (isStringLiteral(arg)) {
                             recordImport(arg.text, false);
                         } else {
-                            const line = source.getLineAndCharacterOfPosition(arg.getStart(source)).line + 1;
+                            const line =
+                                source.getLineAndCharacterOfPosition(arg.getStart(source)).line + 1;
                             dynamicCandidates.push({
                                 expression: arg.getText(source),
                                 line,

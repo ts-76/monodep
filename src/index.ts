@@ -30,7 +30,17 @@ interface Stats {
 
 interface CompactIssue {
     package: string;
-    type: 'unused' | 'missing' | 'wrongType' | 'outdated' | 'mismatch' | 'internal' | 'peer' | 'dynamic' | 'installed-peer' | 'ownership';
+    type:
+        | 'unused'
+        | 'missing'
+        | 'wrongType'
+        | 'outdated'
+        | 'mismatch'
+        | 'internal'
+        | 'peer'
+        | 'dynamic'
+        | 'installed-peer'
+        | 'ownership';
     dependency: string;
     detail?: string;
 }
@@ -46,10 +56,19 @@ program
     .version(VERSION)
     .argument('[directory]', 'Root directory of the project', '.')
     .option('--compact', 'Output compact log for AI agents')
-    .option('--only-extras', 'Only run checks not covered by Knip (wrongType, mismatch, outdated, internal, peer)')
+    .option(
+        '--only-extras',
+        'Only run checks not covered by Knip (wrongType, mismatch, outdated, internal, peer)',
+    )
     .option('--no-outdated', 'Skip outdated dependency checks (faster execution)')
-    .option('--check-installed-peers', 'Validate peer requirements from installed dependencies in node_modules')
-    .option('--ownership-report', 'Show dependency ownership suggestions across workspaces (informational)')
+    .option(
+        '--check-installed-peers',
+        'Validate peer requirements from installed dependencies in node_modules',
+    )
+    .option(
+        '--ownership-report',
+        'Show dependency ownership suggestions across workspaces (informational)',
+    )
     .action(async (directory, options) => {
         const rootDir = path.resolve(directory);
         if (!fs.existsSync(rootDir) || !fs.statSync(rootDir).isDirectory()) {
@@ -64,19 +83,30 @@ program
 
         if (!compact) {
             const modeLabel = onlyExtras ? ' (extras only)' : '';
-            console.log(chalk.bold.blue(`\n📦 monodep - Monorepo Dependency Checker${modeLabel}\n`));
+            console.log(
+                chalk.bold.blue(`\n📦 monodep - Monorepo Dependency Checker${modeLabel}\n`),
+            );
             console.log(chalk.gray(`Analyzing project at ${rootDir}...`));
             if (onlyExtras) {
-                console.log(chalk.gray('Running only monodep-specific checks (wrongType, mismatch, outdated)'));
-                console.log(chalk.gray('Use full mode for unused/missing dependency detection, or use Knip.\n'));
+                console.log(
+                    chalk.gray(
+                        'Running only monodep-specific checks (wrongType, mismatch, outdated)',
+                    ),
+                );
+                console.log(
+                    chalk.gray(
+                        'Use full mode for unused/missing dependency detection, or use Knip.\n',
+                    ),
+                );
             }
         }
 
         const configLoader = new ConfigLoader();
         const config = await configLoader.load(rootDir);
-        const dynamicImportPolicy = config.dynamicImportPolicy === 'warn' || config.dynamicImportPolicy === 'strict'
-            ? config.dynamicImportPolicy
-            : 'off';
+        const dynamicImportPolicy =
+            config.dynamicImportPolicy === 'warn' || config.dynamicImportPolicy === 'strict'
+                ? config.dynamicImportPolicy
+                : 'off';
         const checkInstalledPeers = checkInstalledPeersFlag || config.checkInstalledPeers === true;
         const ownershipReport = ownershipReportFlag || config.ownershipReport === true;
 
@@ -156,7 +186,11 @@ program
                 }
             }
             if (allDependencies.size > 0 && !compact) {
-                console.log(chalk.gray(`Checking ${allDependencies.size} unique dependencies for updates...\n`));
+                console.log(
+                    chalk.gray(
+                        `Checking ${allDependencies.size} unique dependencies for updates...\n`,
+                    ),
+                );
             }
             await versionChecker.prefetch([...allDependencies]);
         }
@@ -177,24 +211,21 @@ program
             }
 
             // Find other packages that are nested within this package
-            const nestedPackages = packages.filter(
-                (other) => {
-                    if (other.location === pkg.location) return false;
-                    const relative = path.relative(pkg.location, other.location);
-                    return relative !== '' && !relative.startsWith('..') && !path.isAbsolute(relative);
-                }
-            );
-            const nestedPackagePatterns = nestedPackages.map((nested) =>
-                `${path.relative(pkg.location, nested.location).split(path.sep).join('/')}/**`
+            const nestedPackages = packages.filter((other) => {
+                if (other.location === pkg.location) return false;
+                const relative = path.relative(pkg.location, other.location);
+                return relative !== '' && !relative.startsWith('..') && !path.isAbsolute(relative);
+            });
+            const nestedPackagePatterns = nestedPackages.map(
+                (nested) =>
+                    `${path.relative(pkg.location, nested.location).split(path.sep).join('/')}/**`,
             );
 
-            const ignorePatterns = [
-                ...nestedPackagePatterns,
-                ...(config.ignorePatterns || [])
-            ];
+            const ignorePatterns = [...nestedPackagePatterns, ...(config.ignorePatterns || [])];
 
             const result = await analyzer.analyze(pkg, ignorePatterns, config.ignoreDependencies);
-            const { unused, missing, wrongType, dynamicCandidates, prodImports, devImports } = result;
+            const { unused, missing, wrongType, dynamicCandidates, prodImports, devImports } =
+                result;
             const allImports = new Set<string>([...prodImports, ...devImports]);
             usedImports.set(pkg.name, allImports);
             prodImportsByPackage.set(pkg.name, prodImports);
@@ -209,11 +240,13 @@ program
                         console.log(chalk.yellow('   ⚠ Unused dependencies:'));
                         unused.forEach((dep) => console.log(chalk.yellow(`     - ${dep}`)));
                     } else {
-                        unused.forEach((dep) => compactIssues.push({
-                            package: pkg.name,
-                            type: 'unused',
-                            dependency: dep,
-                        }));
+                        unused.forEach((dep) =>
+                            compactIssues.push({
+                                package: pkg.name,
+                                type: 'unused',
+                                dependency: dep,
+                            }),
+                        );
                     }
                     stats.unusedCount += unused.length;
                     packageHasIssues = true;
@@ -224,11 +257,13 @@ program
                         console.log(chalk.red('   ✗ Missing dependencies:'));
                         missing.forEach((dep) => console.log(chalk.red(`     - ${dep}`)));
                     } else {
-                        missing.forEach((dep) => compactIssues.push({
-                            package: pkg.name,
-                            type: 'missing',
-                            dependency: dep,
-                        }));
+                        missing.forEach((dep) =>
+                            compactIssues.push({
+                                package: pkg.name,
+                                type: 'missing',
+                                dependency: dep,
+                            }),
+                        );
                     }
                     stats.missingCount += missing.length;
                     packageHasIssues = true;
@@ -239,15 +274,21 @@ program
                 if (!compact) {
                     console.log(chalk.magenta('   ⚡ Wrong dependency types:'));
                     wrongType.forEach((info) =>
-                        console.log(chalk.magenta(`     - ${info.dependency}: Should be in ${chalk.bold(info.expected)} (found in ${info.actual})`))
+                        console.log(
+                            chalk.magenta(
+                                `     - ${info.dependency}: Should be in ${chalk.bold(info.expected)} (found in ${info.actual})`,
+                            ),
+                        ),
                     );
                 } else {
-                    wrongType.forEach((info) => compactIssues.push({
-                        package: pkg.name,
-                        type: 'wrongType',
-                        dependency: info.dependency,
-                        detail: `${info.actual} -> ${info.expected}`,
-                    }));
+                    wrongType.forEach((info) =>
+                        compactIssues.push({
+                            package: pkg.name,
+                            type: 'wrongType',
+                            dependency: info.dependency,
+                            detail: `${info.actual} -> ${info.expected}`,
+                        }),
+                    );
                 }
                 stats.wrongTypeCount += wrongType.length;
                 packageHasIssues = true;
@@ -255,13 +296,18 @@ program
 
             if (dynamicImportPolicy !== 'off' && dynamicCandidates.length > 0) {
                 if (!compact) {
-                    const label = dynamicImportPolicy === 'strict'
-                        ? '   ⚠ Dynamic import candidates (strict):'
-                        : '   ℹ Dynamic import candidates:';
+                    const label =
+                        dynamicImportPolicy === 'strict'
+                            ? '   ⚠ Dynamic import candidates (strict):'
+                            : '   ℹ Dynamic import candidates:';
                     console.log(chalk.blue(label));
                     dynamicCandidates.forEach((candidate) => {
                         const relFile = path.relative(pkg.location, candidate.file);
-                        console.log(chalk.blue(`     - ${relFile}:${candidate.line} (${candidate.expression})`));
+                        console.log(
+                            chalk.blue(
+                                `     - ${relFile}:${candidate.line} (${candidate.expression})`,
+                            ),
+                        );
                     });
                 } else {
                     dynamicCandidates.forEach((candidate) => {
@@ -294,25 +340,34 @@ program
 
                     const outdated = await versionChecker.checkVersions(normalizedDeps);
                     if (outdated.length > 0) {
-                        const actuallyOutdated = outdated.filter(info => {
+                        const actuallyOutdated = outdated.filter((info) => {
                             const range = semver.validRange(info.range, { loose: true });
                             if (!range) return false;
-                            return !semver.satisfies(info.latest, range, { includePrerelease: true, loose: true });
+                            return !semver.satisfies(info.latest, range, {
+                                includePrerelease: true,
+                                loose: true,
+                            });
                         });
 
                         if (actuallyOutdated.length > 0) {
                             if (!compact) {
                                 console.log(chalk.yellow('   ⏰ Outdated dependencies:'));
-                                actuallyOutdated.forEach(info => {
-                                    console.log(chalk.yellow(`     - ${info.package}: ${chalk.dim(info.current)} → ${chalk.bold(info.latest)}`));
+                                actuallyOutdated.forEach((info) => {
+                                    console.log(
+                                        chalk.yellow(
+                                            `     - ${info.package}: ${chalk.dim(info.current)} → ${chalk.bold(info.latest)}`,
+                                        ),
+                                    );
                                 });
                             } else {
-                                actuallyOutdated.forEach(info => compactIssues.push({
-                                    package: pkg.name,
-                                    type: 'outdated',
-                                    dependency: info.package,
-                                    detail: `${info.current} -> ${info.latest}`,
-                                }));
+                                actuallyOutdated.forEach((info) =>
+                                    compactIssues.push({
+                                        package: pkg.name,
+                                        type: 'outdated',
+                                        dependency: info.package,
+                                        detail: `${info.current} -> ${info.latest}`,
+                                    }),
+                                );
                             }
                             stats.outdatedCount += actuallyOutdated.length;
                             packageHasIssues = true;
@@ -345,13 +400,19 @@ program
                 for (const mismatch of mismatches) {
                     console.log(chalk.red(`   ${mismatch.dependency}:`));
                     for (const v of mismatch.versions) {
-                        console.log(chalk.red(`     - ${chalk.bold(v.version)} in ${v.packages.join(', ')}`));
+                        console.log(
+                            chalk.red(
+                                `     - ${chalk.bold(v.version)} in ${v.packages.join(', ')}`,
+                            ),
+                        );
                     }
                 }
                 console.log('');
             } else {
                 for (const mismatch of mismatches) {
-                    const versions = mismatch.versions.map(v => `${v.version}(${v.packages.join(',')})`).join(' vs ');
+                    const versions = mismatch.versions
+                        .map((v) => `${v.version}(${v.packages.join(',')})`)
+                        .join(' vs ');
                     compactIssues.push({
                         package: '*',
                         type: 'mismatch',
@@ -393,7 +454,7 @@ program
 
         // Check for peer dependency issues
         const peerChecker = new PeerChecker();
-        const rootPkg = packages.find(p => p.location === rootDir);
+        const rootPkg = packages.find((p) => p.location === rootDir);
         const peerIssues = peerChecker.check(packages, rootPkg);
 
         if (peerIssues.length > 0) {
@@ -427,7 +488,11 @@ program
                 if (!compact) {
                     console.log(chalk.bold.cyan('🧩 Installed Peer Issues Found:'));
                     for (const issue of installedPeerIssues) {
-                        console.log(chalk.cyan(`   ${issue.packageName}: ${issue.dependency} -> ${issue.peerDep}`));
+                        console.log(
+                            chalk.cyan(
+                                `   ${issue.packageName}: ${issue.dependency} -> ${issue.peerDep}`,
+                            ),
+                        );
                         console.log(chalk.cyan(`     - ${issue.detail}`));
                     }
                     console.log('');
@@ -455,7 +520,7 @@ program
                 packages,
                 rootDir,
                 prodImportsByPackage,
-                devImportsByPackage
+                devImportsByPackage,
             );
 
             if (ownershipIssues.length > 0) {
@@ -490,7 +555,16 @@ program
         stats.packagesWithIssues = packagesWithIssues.size;
 
         const dynamicIssueCount = dynamicImportPolicy === 'strict' ? stats.dynamicCount : 0;
-        const totalIssues = stats.unusedCount + stats.missingCount + stats.wrongTypeCount + stats.outdatedCount + stats.mismatchCount + stats.internalCount + stats.peerCount + stats.installedPeerCount + dynamicIssueCount;
+        const totalIssues =
+            stats.unusedCount +
+            stats.missingCount +
+            stats.wrongTypeCount +
+            stats.outdatedCount +
+            stats.mismatchCount +
+            stats.internalCount +
+            stats.peerCount +
+            stats.installedPeerCount +
+            dynamicIssueCount;
 
         if (compact) {
             // Compact output for AI agents
@@ -505,7 +579,9 @@ program
             console.log(chalk.bold('\n📊 Summary\n'));
 
             console.log(`   Packages scanned:     ${chalk.bold(stats.packagesScanned)}`);
-            console.log(`   Packages with issues: ${stats.packagesWithIssues > 0 ? chalk.bold.red(stats.packagesWithIssues) : chalk.bold.green(stats.packagesWithIssues)}`);
+            console.log(
+                `   Packages with issues: ${stats.packagesWithIssues > 0 ? chalk.bold.red(stats.packagesWithIssues) : chalk.bold.green(stats.packagesWithIssues)}`,
+            );
             console.log('');
 
             if (!onlyExtras) {
@@ -535,14 +611,18 @@ program
                 console.log(chalk.cyan(`   🧩 Installed:   ${stats.installedPeerCount}`));
             }
             if (stats.dynamicCount > 0) {
-                const dynamicLabel = dynamicImportPolicy === 'strict' ? '   ⚠ Dynamic:     ' : '   ℹ Dynamic:     ';
-                const dynamicValue = dynamicImportPolicy === 'strict'
-                    ? chalk.yellow(stats.dynamicCount)
-                    : chalk.gray(`${stats.dynamicCount} (informational)`);
+                const dynamicLabel =
+                    dynamicImportPolicy === 'strict' ? '   ⚠ Dynamic:     ' : '   ℹ Dynamic:     ';
+                const dynamicValue =
+                    dynamicImportPolicy === 'strict'
+                        ? chalk.yellow(stats.dynamicCount)
+                        : chalk.gray(`${stats.dynamicCount} (informational)`);
                 console.log(`${dynamicLabel}${dynamicValue}`);
             }
             if (stats.ownershipCount > 0) {
-                console.log(chalk.gray(`   🧭 Ownership:   ${stats.ownershipCount} (informational)`));
+                console.log(
+                    chalk.gray(`   🧭 Ownership:   ${stats.ownershipCount} (informational)`),
+                );
             }
 
             if (totalIssues === 0) {

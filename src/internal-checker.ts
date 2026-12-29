@@ -15,9 +15,9 @@ export class InternalChecker {
      */
     check(packages: PackageInfo[], usedImports: Map<string, Set<string>>): InternalIssue[] {
         const issues: InternalIssue[] = [];
-        
+
         // Build a set of all package names in the monorepo
-        const workspacePackageNames = new Set(packages.map(p => p.name));
+        const workspacePackageNames = new Set(packages.map((p) => p.name));
 
         for (const pkg of packages) {
             const allDeps = {

@@ -25,14 +25,11 @@ export class MonorepoManager {
             const normalized = pattern.split(path.sep).join('/').replace(/\\/g, '/');
             return `${normalized.replace(/\/$/, '')}/package.json`;
         });
-        const packageJsonPaths = await glob(
-            workspacePackageJsonGlobs,
-            {
-                cwd: this.rootDir,
-                ignore: ['**/node_modules/**'],
-                absolute: true,
-            },
-        );
+        const packageJsonPaths = await glob(workspacePackageJsonGlobs, {
+            cwd: this.rootDir,
+            ignore: ['**/node_modules/**'],
+            absolute: true,
+        });
 
         // tinyglobby returns entries in completion order; sort so reports are reproducible
         packageJsonPaths.sort();
@@ -42,9 +39,14 @@ export class MonorepoManager {
         const normalizeAbsolutePath = (inputPath: string): string =>
             path.resolve(inputPath).split(path.sep).join('/').replace(/\\/g, '/').toLowerCase();
 
-        const normalizedDiscovered = new Set(packageJsonPaths.map((entry) => normalizeAbsolutePath(entry)));
+        const normalizedDiscovered = new Set(
+            packageJsonPaths.map((entry) => normalizeAbsolutePath(entry)),
+        );
 
-        if (fs.existsSync(rootPackageJsonPath) && !normalizedDiscovered.has(normalizeAbsolutePath(rootPackageJsonPath))) {
+        if (
+            fs.existsSync(rootPackageJsonPath) &&
+            !normalizedDiscovered.has(normalizeAbsolutePath(rootPackageJsonPath))
+        ) {
             packageJsonPaths.push(rootPackageJsonPath);
         }
 

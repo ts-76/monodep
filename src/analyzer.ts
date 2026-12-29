@@ -36,7 +36,11 @@ export class Analyzer {
         this.builtins = new Set(module.builtinModules);
     }
 
-    async analyze(pkg: PackageInfo, ignorePatterns: string[] = [], ignoreDependencies: string[] = []): Promise<AnalysisResult> {
+    async analyze(
+        pkg: PackageInfo,
+        ignorePatterns: string[] = [],
+        ignoreDependencies: string[] = [],
+    ): Promise<AnalysisResult> {
         const scanResults = await this.scanner.scan(pkg.location, ignorePatterns);
 
         const prodImports = new Set<string>();
@@ -235,13 +239,19 @@ export class Analyzer {
                 if (tokens[i] && ['npx', 'bunx', 'pnpx'].includes(tokens[i])) {
                     i++;
                     while (i < tokens.length && tokens[i].startsWith('-')) i++;
-                } else if (tokens[i] && wrapperWithSubcommand.has(tokens[i]) && ['exec', 'dlx', 'x'].includes(tokens[i + 1])) {
+                } else if (
+                    tokens[i] &&
+                    wrapperWithSubcommand.has(tokens[i]) &&
+                    ['exec', 'dlx', 'x'].includes(tokens[i + 1])
+                ) {
                     i += 2;
                     while (i < tokens.length && tokens[i].startsWith('-')) i++;
                 }
                 skipEnvAssignments();
                 if (i < tokens.length) {
-                    const command = tokens[i].replace(/^["']|["']$/g, '').replace(/^(\.\/)?node_modules\/\.bin\//, '');
+                    const command = tokens[i]
+                        .replace(/^["']|["']$/g, '')
+                        .replace(/^(\.\/)?node_modules\/\.bin\//, '');
                     if (command) commands.add(command);
                 }
             }
@@ -286,14 +296,17 @@ export class Analyzer {
         }
     }
 
-    private async collectConfigDependencies(pkg: PackageInfo, ignorePatterns: string[] = []): Promise<Set<string>> {
+    private async collectConfigDependencies(
+        pkg: PackageInfo,
+        ignorePatterns: string[] = [],
+    ): Promise<Set<string>> {
         const packageLocation = pkg.location;
         const dependencies = new Set<string>();
         const bunfigPath = path.join(packageLocation, 'bunfig.toml');
         const packageJsonPath = path.join(packageLocation, 'package.json');
         const tsconfigPath = path.join(packageLocation, 'tsconfig.json');
         const normalizedIgnorePatterns = ignorePatterns.map((pattern) =>
-            pattern.split(path.sep).join('/').replace(/\\/g, '/')
+            pattern.split(path.sep).join('/').replace(/\\/g, '/'),
         );
 
         if (fs.existsSync(bunfigPath)) {
@@ -331,7 +344,10 @@ export class Analyzer {
                     }
                 }
 
-                for (const dep of this.collectScriptCommandDependencies(pkg, Object.values(packageJson.scripts || {}))) {
+                for (const dep of this.collectScriptCommandDependencies(
+                    pkg,
+                    Object.values(packageJson.scripts || {}),
+                )) {
                     dependencies.add(dep);
                 }
             } catch (e) {
@@ -359,7 +375,13 @@ export class Analyzer {
         try {
             const cssFiles = await glob(['**/*.css'], {
                 cwd: packageLocation,
-                ignore: ['**/node_modules/**', '**/dist/**', '**/build/**', '**/.wrangler/**', ...normalizedIgnorePatterns],
+                ignore: [
+                    '**/node_modules/**',
+                    '**/dist/**',
+                    '**/build/**',
+                    '**/.wrangler/**',
+                    ...normalizedIgnorePatterns,
+                ],
                 absolute: true,
             });
 
