@@ -8,7 +8,11 @@ export interface PeerIssue {
     packageName: string;
     dependency: string;
     peerDep: string;
-    type: 'missing-peer' | 'incompatible-peer' | 'installed-missing-peer' | 'installed-incompatible-peer';
+    type:
+        | 'missing-peer'
+        | 'incompatible-peer'
+        | 'installed-missing-peer'
+        | 'installed-incompatible-peer';
     detail: string;
 }
 
@@ -89,7 +93,10 @@ export class PeerChecker {
      * Check dependencies' peer requirements against what's installed
      * This reads the actual node_modules to check if dependencies have their peers satisfied
      */
-    async checkInstalledPeers(packages: PackageInfo[], rootPkg?: PackageInfo): Promise<PeerIssue[]> {
+    async checkInstalledPeers(
+        packages: PackageInfo[],
+        rootPkg?: PackageInfo,
+    ): Promise<PeerIssue[]> {
         const issues: PeerIssue[] = [];
         const maxResolvedManifests = 2000;
         const timeoutMs = 8000;
@@ -110,11 +117,11 @@ export class PeerChecker {
 
             const rootProvided = rootPkg
                 ? {
-                    ...rootPkg.dependencies,
-                    ...rootPkg.devDependencies,
-                    ...rootPkg.peerDependencies,
-                    ...rootPkg.optionalDependencies,
-                }
+                      ...rootPkg.dependencies,
+                      ...rootPkg.devDependencies,
+                      ...rootPkg.peerDependencies,
+                      ...rootPkg.optionalDependencies,
+                  }
                 : {};
 
             const declaredDeps = {
@@ -172,7 +179,10 @@ export class PeerChecker {
         return issues;
     }
 
-    private resolveInstalledManifest(pkgRequire: NodeJS.Require, depName: string): Record<string, unknown> | null {
+    private resolveInstalledManifest(
+        pkgRequire: NodeJS.Require,
+        depName: string,
+    ): Record<string, unknown> | null {
         try {
             const resolvedPath = pkgRequire.resolve(`${depName}/package.json`);
             const cached = this.manifestCache.get(resolvedPath);
@@ -194,10 +204,10 @@ export class PeerChecker {
         if (version.startsWith('workspace:') || version.startsWith('file:')) {
             return null;
         }
-        
+
         // Extract version from range for comparison
         const cleaned = version.replace(/^[\^~>=<]+/, '');
-        
+
         // Handle complex ranges by taking the first version-like part
         const match = cleaned.match(/\d+\.\d+\.\d+/);
         return match ? match[0] : null;
@@ -207,8 +217,8 @@ export class PeerChecker {
         try {
             // Handle common peer dep ranges
             const cleanRange = range
-                .replace(/\|\|/g, ' || ')  // Normalize OR operator
-                .replace(/\s+/g, ' ')       // Normalize whitespace
+                .replace(/\|\|/g, ' || ') // Normalize OR operator
+                .replace(/\s+/g, ' ') // Normalize whitespace
                 .trim();
 
             return semver.satisfies(version, cleanRange, { loose: true });

@@ -11,34 +11,41 @@ const fixtureSource = path.join(repoRoot, 'fixtures', 'ownership-report');
 const cliPath = path.join(repoRoot, 'dist', 'index.js');
 
 function setupFixture(config) {
-  const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'monodep-ownership-'));
-  fs.cpSync(fixtureSource, tmpDir, { recursive: true });
-  if (config) {
-    fs.writeFileSync(path.join(tmpDir, '.monodeprc.json'), JSON.stringify(config, null, 2), 'utf8');
-  }
-  return tmpDir;
+    const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'monodep-ownership-'));
+    fs.cpSync(fixtureSource, tmpDir, { recursive: true });
+    if (config) {
+        fs.writeFileSync(
+            path.join(tmpDir, '.monodeprc.json'),
+            JSON.stringify(config, null, 2),
+            'utf8',
+        );
+    }
+    return tmpDir;
 }
 
 test('ownership report is opt-in and hidden by default', () => {
-  const tmpDir = setupFixture();
-  const result = spawnSync('node', [cliPath, tmpDir, '--compact', '--only-extras', '--no-outdated'], {
-    encoding: 'utf8',
-  });
+    const tmpDir = setupFixture();
+    const result = spawnSync(
+        'node',
+        [cliPath, tmpDir, '--compact', '--only-extras', '--no-outdated'],
+        {
+            encoding: 'utf8',
+        },
+    );
 
-  assert.equal(result.status, 0, result.stderr);
-  assert.doesNotMatch(result.stdout, /\[ownership\]/);
+    assert.equal(result.status, 0, result.stderr);
+    assert.doesNotMatch(result.stdout, /\[ownership\]/);
 });
 
 test('root-shared policy reports shared dependency not declared at root', () => {
-  const tmpDir = setupFixture();
-  const result = spawnSync(
-    'node',
-    [cliPath, tmpDir, '--compact', '--only-extras', '--no-outdated', '--ownership-report'],
-    { encoding: 'utf8' }
-  );
+    const tmpDir = setupFixture();
+    const result = spawnSync(
+        'node',
+        [cliPath, tmpDir, '--compact', '--only-extras', '--no-outdated', '--ownership-report'],
+        { encoding: 'utf8' },
+    );
 
-  assert.equal(result.status, 0, result.stderr);
-  assert.match(result.stdout, /\[ownership\]/);
-  assert.match(result.stdout, /lodash/);
+    assert.equal(result.status, 0, result.stderr);
+    assert.match(result.stdout, /\[ownership\]/);
+    assert.match(result.stdout, /lodash/);
 });
-

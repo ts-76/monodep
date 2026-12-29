@@ -32,7 +32,9 @@ export class Scanner {
             const isDev =
                 /\.(test|spec)\.[cm]?[tj]sx?$/.test(normalized) ||
                 /\.(stories|story)\.[cm]?[tj]sx?$/.test(normalized) ||
-                /\/(test|tests|spec|specs|__tests__|__mocks__|__fixtures__|e2e|cypress)\//.test(normalized) ||
+                /\/(test|tests|spec|specs|__tests__|__mocks__|__fixtures__|e2e|cypress)\//.test(
+                    normalized,
+                ) ||
                 /\/\.storybook\//.test(normalized) ||
                 /\/(setup|setupTests|testSetup)\.[cm]?[tj]sx?$/.test(normalized) ||
                 /\.config\.[cm]?[tj]s$/.test(normalized);

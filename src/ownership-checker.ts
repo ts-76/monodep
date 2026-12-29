@@ -13,7 +13,7 @@ export class OwnershipChecker {
         packages: PackageInfo[],
         rootDir: string,
         prodImportsByPackage: Map<string, Set<string>>,
-        devImportsByPackage: Map<string, Set<string>>
+        devImportsByPackage: Map<string, Set<string>>,
     ): OwnershipIssue[] {
         const rootPkg = packages.find((pkg) => pkg.location === rootDir);
         const workspacePackages = packages.filter((pkg) => pkg.location !== rootDir);
@@ -64,11 +64,12 @@ export class OwnershipChecker {
                 continue;
             }
 
-            const usageKind: OwnershipIssue['usage'] = usage.prod.size > 0 && usage.dev.size > 0
-                ? 'mixed'
-                : usage.prod.size > 0
-                    ? 'prod'
-                    : 'dev';
+            const usageKind: OwnershipIssue['usage'] =
+                usage.prod.size > 0 && usage.dev.size > 0
+                    ? 'mixed'
+                    : usage.prod.size > 0
+                      ? 'prod'
+                      : 'dev';
 
             if (consumers.length >= 2 && !rootDeclarations.has(dependency)) {
                 issues.push({

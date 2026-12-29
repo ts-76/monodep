@@ -28,9 +28,12 @@
         "build": "rolldown -c",
         "build:types": "tsc --emitDeclarationOnly",
         "start": "node dist/index.js",
-        "test": "npm run build && node --test test/**/*.test.mjs",
+        "test": "vp run build && node --test test/**/*.test.mjs",
         "release": "changelogen --release --no-authors",
-        "lint": "echo 'No lint command specified'"
+        "lint": "vp lint",
+        "fmt": "vp fmt",
+        "fmt:check": "vp fmt --check",
+        "verify": "vp run lint && vp run fmt:check && vp run test"
     },
     "dependencies": {
         "chalk": "^5.6.2",
@@ -45,6 +48,8 @@
         "@types/node": "^24.10.1",
         "@types/semver": "^7.7.1",
         "changelogen": "^0.6.2",
-        "rolldown": "^1.0.0-beta.55"
-    }
+        "rolldown": "^1.0.0-beta.55",
+        "vite-plus": "1.9.0"
+    },
+    "packageManager": "pnpm@12.25.1"
 }

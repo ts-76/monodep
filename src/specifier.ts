@@ -13,7 +13,10 @@ export interface RegistryTarget {
  * (workspace:, file:, link:, git/GitHub/URL specifiers, dist-tags such as "latest",
  * unresolved catalog: references, ...), which cannot be judged "outdated".
  */
-export function resolveRegistryTarget(dependency: string, specifier: string): RegistryTarget | null {
+export function resolveRegistryTarget(
+    dependency: string,
+    specifier: string,
+): RegistryTarget | null {
     const spec = specifier.trim();
     let name = dependency;
     let range = spec;

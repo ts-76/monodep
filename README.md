@@ -85,11 +85,11 @@ npx monodep
 1. Clone the repository.
 2. Install dependencies:
    ```bash
-   npm install
+   vp install --frozen-lockfile
    ```
 3. Build the project:
    ```bash
-   npm run build
+   vp run build
    ```
 4. Link globally (optional):
    ```bash

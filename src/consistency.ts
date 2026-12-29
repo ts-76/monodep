@@ -11,7 +11,11 @@ export interface MismatchResult {
 export class ConsistencyChecker {
     check(
         packages: PackageInfo[],
-        resolveVersion?: (dependency: string, version: string, packageName: string) => string | null,
+        resolveVersion?: (
+            dependency: string,
+            version: string,
+            packageName: string,
+        ) => string | null,
     ): MismatchResult[] {
         const dependencyMap = new Map<string, Map<string, string[]>>();
 
@@ -21,11 +25,16 @@ export class ConsistencyChecker {
             const allDeps = { ...pkg.dependencies, ...pkg.devDependencies };
 
             for (const [dep, version] of Object.entries(allDeps)) {
-                const normalizedVersion = resolveVersion ? resolveVersion(dep, version, pkg.name) : version;
+                const normalizedVersion = resolveVersion
+                    ? resolveVersion(dep, version, pkg.name)
+                    : version;
                 if (!normalizedVersion) continue;
 
                 // Skip workspace protocols and file paths as they are local
-                if (normalizedVersion.startsWith('workspace:') || normalizedVersion.startsWith('file:')) {
+                if (
+                    normalizedVersion.startsWith('workspace:') ||
+                    normalizedVersion.startsWith('file:')
+                ) {
                     continue;
                 }
 
