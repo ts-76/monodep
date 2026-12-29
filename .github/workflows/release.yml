@@ -86,8 +86,24 @@ jobs:
           path: ${{ runner.temp }}/monodep-${{ steps.source.outputs.version }}.tgz
           if-no-files-found: error
 
+  approval-policy:
+    runs-on: ubuntu-latest
+    permissions:
+      actions: read
+      contents: read
+    steps:
+      - name: Require the protected npm environment
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh api "repos/$GITHUB_REPOSITORY/environments/npm-production" | jq -e '
+            .deployment_branch_policy.custom_branch_policies == true and
+            any(.protection_rules[]; .type == "required_reviewers" and .prevent_self_review == true
+              and [.reviewers[].reviewer.id] == [108617014])'
+
   publish:
-    needs: package
+    environment: npm-production
+    needs: [package, approval-policy]
     runs-on: ubuntu-latest
     permissions:
       id-token: write
